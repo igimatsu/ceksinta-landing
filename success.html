@@ -79,6 +79,7 @@
       font-family:inherit;
     }
   </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="card">
@@ -117,15 +118,8 @@
 
   <div class="btn-wrap">
     <div id="googleSection" style="display:none">
-      <button class="btn btn-google" onclick="handleGoogleLogin()">
-        <svg width="16" height="16" viewBox="0 0 24 24">
-          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
-          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-        </svg>
-        Simpan dengan akun Google
-      </button>
+      <div id="gsiBtn" style="display:flex;justify-content:center;margin-bottom:10px;min-height:44px"></div>
+      <div id="googleMsg" style="display:none;font-size:12px;border-radius:8px;padding:10px 14px;margin:0 0 10px;line-height:1.5"></div>
       <button class="btn-ghost" onclick="skipGoogle()">Lanjut tanpa akun →</button>
     </div>
     <button class="btn btn-primary" id="btnClose" style="display:none" onclick="window.close()">
@@ -211,42 +205,45 @@ function skipGoogle() {
   document.getElementById('googlePrompt').style.display  = 'none';
 }
 
-function showEmailInput() {
-  document.getElementById('btnGoogleLogin').style.display = 'none';
-  document.getElementById('emailForm').style.display = 'block';
-  document.getElementById('emailInput').focus();
+// ── Login Google (Google Sign-In, diverifikasi di server) ──
+const GOOGLE_CLIENT_ID = "340453083596-m0atd5k6al6la317c56q6ngn6650d4la.apps.googleusercontent.com";
+
+function showGoogleMsg(text, ok) {
+  const el = document.getElementById('googleMsg');
+  el.textContent = text;
+  el.style.display = 'block';
+  el.style.background = ok ? '#E1F5EE' : '#FEE2E2';
+  el.style.color = ok ? '#085041' : '#991B1B';
 }
 
-function submitEmail() {
-  const email = document.getElementById('emailInput').value.trim();
-  const errEl = document.getElementById('emailError');
-
-  if (!email || !email.includes('@') || !email.includes('.')) {
-    errEl.textContent = 'Masukkan email yang valid';
-    errEl.style.display = 'block';
+function initGoogle() {
+  if (!window.google || !google.accounts) return;
+  if (GOOGLE_CLIENT_ID.startsWith('GANTI_')) {
+    showGoogleMsg('Login Google belum dikonfigurasi.', false);
     return;
   }
-
-  errEl.style.display = 'none';
-
-  fetch(`${API_BASE}/v1/google-login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ uid, email }),
-  }).then(r => {
-    if (!r.ok) throw new Error();
-    skipGoogle();
-    const ok = document.createElement('div');
-    ok.style.cssText = 'background:#E1F5EE;color:#085041;border-radius:8px;padding:10px 14px;font-size:12px;margin:0 20px 12px;';
-    ok.textContent = '✓ Email tersimpan: ' + email;
-    document.getElementById('btnClose').parentNode.prepend(ok);
-  }).catch(() => {
-    errEl.textContent = 'Gagal menyimpan, coba lagi.';
-    errEl.style.display = 'block';
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential });
+  google.accounts.id.renderButton(document.getElementById('gsiBtn'), {
+    theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: 300, locale: 'id',
   });
 }
+window.onGoogleLibraryLoad = initGoogle;
 
-function handleGoogleLogin() { showEmailInput(); }
+async function onGoogleCredential(resp) {
+  try {
+    const r = await fetch(`${API_BASE}/v1/google-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid, id_token: resp.credential }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Gagal menyimpan');
+    document.getElementById('gsiBtn').style.display = 'none';
+    showGoogleMsg('✓ Akun Google tersimpan: ' + data.email + '. Pro kamu bisa dipulihkan di perangkat lain dengan akun ini.', true);
+  } catch (e) {
+    showGoogleMsg('Gagal: ' + (e.message || 'coba lagi'), false);
+  }
+}
 
 init();
 </script>
