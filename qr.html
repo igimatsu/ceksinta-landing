@@ -90,7 +90,7 @@
         <div class="err-title">Gagal memuat pembayaran</div>
         <div class="err-desc" id="errMsg">Terjadi kesalahan. Silakan coba lagi.</div>
       </div>
-      <button class="btn-back" onclick="history.back()">← Kembali pilih metode bayar</button>
+      <button class="btn-back" onclick="history.back()">← Kembali</button>
     </div>
   </div>
 </div>
@@ -100,40 +100,25 @@
 // Lewat proxy Vercel (same-origin) supaya tidak terkena blokir operator terhadap workers.dev
 const API_BASE = "/proxy";
 
-// Label paket
-const PLAN_LABELS = {
-  scholar:    'Scholar',
-  researcher: 'Researcher',
-  dosenpro:   'Dosen Pro',
-  monthly:    'Bulanan',
-  semester:   'Semester (6 bln)',
-  yearly:     'Tahunan (12 bln)',
-};
+const PRICE_LABELS = { monthly:'Bulanan (1 bulan)', semester:'Semester (6 bulan)', yearly:'Tahunan (12 bulan)' };
+const PRICE_AMOUNT = { monthly:15000, semester:59000, yearly:99000 };   // hanya tampilan; harga asli ditentukan server
 
-// Ambil & validasi semua parameter dari URL
-const params   = new URLSearchParams(window.location.search);
-let uid        = params.get('uid')      || '';
-const plan     = params.get('plan')     || 'researcher';
-const priceId  = params.get('price_id') || 'monthly';
-const orderId  = params.get('order_id') || '';
-const amount   = parseInt(params.get('amount') || '0');
-const method   = params.get('method')   || 'qris';
+const params  = new URLSearchParams(window.location.search);
+const uid     = params.get('uid') || '';
+const priceId = params.get('price_id') || 'monthly';
+const method  = params.get('method') || 'gopay';
+const amount  = PRICE_AMOUNT[priceId] || 0;
+let orderId   = '';
 
-// Auto-generate uid jika kosong (fallback safety)
-if (!uid) uid = 'usr_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
-
-// Validasi
 const missing = [];
-if (!orderId) missing.push('order_id');
-if (!amount || amount < 1000) missing.push('amount');
+if (!uid) missing.push('uid');
+if (!PRICE_AMOUNT[priceId]) missing.push('paket');
 
-// Tampilkan summary
-document.getElementById('headerSub').textContent =
-  (PLAN_LABELS[plan] || plan) + ' · ' + (PLAN_LABELS[priceId] || priceId);
+document.getElementById('headerSub').textContent = 'CekSINTA Pro · ' + (PRICE_LABELS[priceId] || priceId);
 
 function showSummary() {
-  document.getElementById('sumPlan').textContent   = PLAN_LABELS[plan]    || plan;
-  document.getElementById('sumPeriod').textContent = PLAN_LABELS[priceId] || priceId;
+  document.getElementById('sumPlan').textContent   = 'CekSINTA Pro';
+  document.getElementById('sumPeriod').textContent = PRICE_LABELS[priceId] || priceId;
   document.getElementById('sumTotal').textContent  = 'Rp ' + amount.toLocaleString('id-ID');
   document.getElementById('summaryBox').style.display = 'block';
 }
@@ -156,15 +141,17 @@ async function initPayment() {
     const res = await fetch(`${API_BASE}/payment/create-token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ uid, plan, price_id: priceId, order_id: orderId, amount, method }),
+      body: JSON.stringify({ uid, price_id: priceId, method }),
     });
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
+      if (err.code === 'not_linked') { window.location.href = `checkout.html?uid=${encodeURIComponent(uid)}`; return; }
       throw new Error(err.error || `Server error ${res.status}`);
     }
 
     const data = await res.json();
+    orderId = data.order_id || '';
     if (!data.snap_token) throw new Error('Snap token tidak ditemukan dari server.');
 
     document.getElementById('stateLoading').querySelector('.spinner').style.display = 'none';
@@ -172,10 +159,10 @@ async function initPayment() {
 
     window.snap.pay(data.snap_token, {
       onSuccess: () => {
-        window.location.href = `success.html?uid=${encodeURIComponent(uid)}&plan=${plan}&price_id=${priceId}&order_id=${encodeURIComponent(orderId)}&amount=${amount}`;
+        window.location.href = `success.html?uid=${encodeURIComponent(uid)}&price_id=${priceId}&order_id=${encodeURIComponent(orderId)}&amount=${amount}`;
       },
       onPending: () => {
-        window.location.href = `success.html?uid=${encodeURIComponent(uid)}&plan=${plan}&price_id=${priceId}&order_id=${encodeURIComponent(orderId)}&amount=${amount}&status=pending`;
+        window.location.href = `success.html?uid=${encodeURIComponent(uid)}&price_id=${priceId}&order_id=${encodeURIComponent(orderId)}&amount=${amount}&status=pending`;
       },
       onError: () => showError('Pembayaran gagal atau dibatalkan. Silakan kembali dan coba lagi.'),
       onClose: () => {

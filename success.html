@@ -3,250 +3,88 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CekSINTA — Pembayaran Berhasil</title>
+  <title>CekSINTA — Pembayaran</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    body{
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      background:#F0FDF9;min-height:100vh;
-      display:flex;flex-direction:column;align-items:center;justify-content:center;
-      padding:24px 16px;
-    }
-    .card{
-      background:#fff;border-radius:20px;border:1px solid #D1FAE5;
-      width:100%;max-width:400px;overflow:hidden;
-      box-shadow:0 4px 24px rgba(0,0,0,.06);
-    }
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#F0FDF9;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;color:#111827}
+    .card{background:#fff;border-radius:20px;border:1px solid #D1FAE5;width:100%;max-width:400px;box-shadow:0 4px 24px rgba(0,0,0,.06);overflow:hidden}
     .top{text-align:center;padding:32px 24px 16px}
-    .icon-circle{
-      width:72px;height:72px;border-radius:50%;background:#E1F5EE;
-      display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
-    }
-    .icon-circle.pending{background:#FEF3C7}
-    .main-title{font-size:20px;font-weight:800;color:#111827;margin-bottom:6px}
-    .main-sub{font-size:13px;color:#6B7280;line-height:1.5}
-    .details{
-      background:#F0FDF9;border-radius:12px;
-      margin:0 20px 16px;padding:14px 16px;
-      border:1px solid #D1FAE5;
-    }
-    .d-row{
-      display:flex;justify-content:space-between;align-items:center;
-      padding:5px 0;font-size:12px;
-      border-bottom:1px solid #E8FDF5;
-    }
-    .d-row:last-child{border-bottom:none}
-    .d-key{color:#6B7280}
-    .d-val{font-weight:600;color:#111827}
-    .d-val.green{color:#0D9488}
-    .d-val.amber{color:#D97706}
-
-    .pending-box{
-      margin:0 20px 16px;padding:12px 14px;
-      background:#FEF3C7;border:1px solid #FCD34D;border-radius:10px;
-    }
-    .pb-title{font-size:12px;font-weight:700;color:#92400E;margin-bottom:4px}
-    .pb-desc{font-size:11px;color:#B45309;line-height:1.5}
-
-    .google-prompt{
-      margin:0 20px 12px;padding:12px 14px;
-      background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;
-    }
-    .gp-title{font-size:12px;font-weight:700;color:#1E40AF;margin-bottom:3px}
-    .gp-desc{font-size:11px;color:#3B82F6;line-height:1.4}
-
-    .instruction{
-      margin:0 20px 16px;padding:12px 14px;
-      background:#E1F5EE;border:1px solid #A7F3D0;border-radius:10px;
-    }
-    .ins-title{font-size:12px;font-weight:700;color:#085041;margin-bottom:3px}
-    .ins-desc{font-size:11px;color:#0F6E56;line-height:1.5}
-
-    .btn-wrap{padding:0 20px 20px}
-    .btn{
-      width:100%;padding:13px;border-radius:10px;
-      font-size:13px;font-weight:700;cursor:pointer;
-      border:none;font-family:inherit;margin-bottom:8px;
-    }
-    .btn-primary{background:linear-gradient(135deg,#0D9488,#059669);color:#fff}
-    .btn-google{
-      background:#fff;color:#374151;border:1.5px solid #D1D5DB;
-      display:flex;align-items:center;justify-content:center;gap:8px;
-    }
-    .btn-ghost{
-      background:none;border:none;color:#9CA3AF;
-      font-size:11px;padding:4px;text-align:center;width:100%;cursor:pointer;
-      font-family:inherit;
-    }
+    .icon{width:72px;height:72px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+    .icon.pending{background:#FEF3C7}
+    h1{font-size:20px;font-weight:800;margin-bottom:6px}
+    .sub{font-size:13px;color:#6B7280;line-height:1.6}
+    .details{background:#F0FDF9;border:1px solid #D1FAE5;border-radius:12px;margin:0 20px 16px;padding:12px 16px}
+    .row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #E8FDF5}
+    .row:last-child{border-bottom:none}
+    .k{color:#6B7280}.v{font-weight:600}
+    .box{margin:0 20px 16px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.6}
+    .box.amber{background:#FEF3C7;border:1px solid #FCD34D;color:#92400E}
+    .box.green{background:#E1F5EE;border:1px solid #A7F3D0;color:#0F6E56}
+    .btns{padding:0 20px 22px}
+    button{width:100%;padding:13px;border-radius:10px;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#0D9488,#059669);color:#fff}
+    .hidden{display:none!important}
   </style>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="card">
   <div class="top">
-    <div class="icon-circle" id="iconCircle">
-      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-        <path d="M8 18l7 7 13-14" stroke="#0D9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
-    <div class="main-title" id="mainTitle">Pembayaran berhasil!</div>
-    <div class="main-sub"  id="mainSub">CekSINTA Pro sudah aktif di browser kamu</div>
+    <div class="icon" id="icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M8 18l7 7 13-14" stroke="#0D9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1 id="title">Memeriksa pembayaran…</h1>
+    <div class="sub" id="sub">Mohon tunggu sebentar.</div>
   </div>
 
-  <div class="details" id="detailsBox">
-    <div class="d-row"><span class="d-key">Paket</span><span class="d-val" id="dPlan">—</span></div>
-    <div class="d-row"><span class="d-key">Periode</span><span class="d-val" id="dPeriod">—</span></div>
-    <div class="d-row"><span class="d-key">Nominal</span><span class="d-val" id="dAmount">—</span></div>
-    <div class="d-row"><span class="d-key">Berlaku hingga</span><span class="d-val" id="dExpiry">—</span></div>
-    <div class="d-row"><span class="d-key">Status</span><span class="d-val green" id="dStatus">Aktif</span></div>
+  <div class="details hidden" id="details">
+    <div class="row"><span class="k">Paket</span><span class="v">CekSINTA Pro</span></div>
+    <div class="row"><span class="k">Periode</span><span class="v" id="dPeriod">—</span></div>
+    <div class="row"><span class="k">Akun</span><span class="v" id="dEmail">—</span></div>
+    <div class="row"><span class="k">Berlaku sampai</span><span class="v" id="dExpiry">—</span></div>
   </div>
 
-  <div class="pending-box" id="pendingBox" style="display:none">
-    <div class="pb-title">Menunggu konfirmasi pembayaran</div>
-    <div class="pb-desc">Jika sudah transfer/bayar, Pro aktif otomatis dalam 1–5 menit. Halaman ini akan update sendiri.</div>
-  </div>
+  <div class="box amber hidden" id="pendingBox">Jika Anda sudah membayar, Pro aktif otomatis dalam 1–5 menit. Halaman ini diperbarui sendiri, tidak perlu ditutup.</div>
+  <div class="box green hidden" id="doneBox">Ekstensi sudah diperbarui otomatis. Kembali ke Google Scholar: pengecekan sekarang tanpa batas, tidak perlu restart browser.</div>
 
-  <div class="google-prompt" id="googlePrompt" style="display:none">
-    <div class="gp-title">Lindungi akun Pro kamu</div>
-    <div class="gp-desc">Login Google agar Pro tidak hilang saat reinstall Chrome atau ganti perangkat.</div>
-  </div>
-
-  <div class="instruction">
-    <div class="ins-title">Ekstensi sudah diperbarui otomatis</div>
-    <div class="ins-desc">Tutup halaman ini dan kembali ke Google Scholar atau Garuda. Badge unlimited sudah aktif — tidak perlu restart browser.</div>
-  </div>
-
-  <div class="btn-wrap">
-    <div id="googleSection" style="display:none">
-      <div id="gsiBtn" style="display:flex;justify-content:center;margin-bottom:10px;min-height:44px"></div>
-      <div id="googleMsg" style="display:none;font-size:12px;border-radius:8px;padding:10px 14px;margin:0 0 10px;line-height:1.5"></div>
-      <button class="btn-ghost" onclick="skipGoogle()">Lanjut tanpa akun →</button>
-    </div>
-    <button class="btn btn-primary" id="btnClose" style="display:none" onclick="window.close()">
-      Tutup & kembali ke Scholar
-    </button>
-  </div>
+  <div class="btns"><button id="btnClose" class="hidden" onclick="window.close()">Tutup dan kembali ke Scholar</button></div>
 </div>
 
 <script>
-// Lewat proxy Vercel (same-origin) supaya tidak terkena blokir operator terhadap workers.dev
-const API_BASE = "/proxy";
+const API = "/proxy";
+const PERIOD = { monthly:'Bulanan', semester:'Semester (6 bulan)', yearly:'Tahunan (12 bulan)' };
+const p = new URLSearchParams(location.search);
+const uid = p.get('uid') || '', priceId = p.get('price_id') || '', pending = p.get('status') === 'pending';
+const $ = id => document.getElementById(id);
 
-const PLAN_LABELS   = { scholar:'Scholar', researcher:'Researcher', dosenpro:'Dosen Pro' };
-const PERIOD_LABELS = { monthly:'Bulanan', semester:'Semester (6 bln)', yearly:'Tahunan (12 bln)' };
-const PERIOD_MONTHS = { monthly:1, semester:6, yearly:12 };
+function ping(){ try { window.postMessage({ source:'ceksinta-page', type:'REFRESH' }, '*'); } catch {} }
 
-const params  = new URLSearchParams(window.location.search);
-const uid     = params.get('uid')      || '';
-const plan    = params.get('plan')     || 'researcher';
-const priceId = params.get('price_id') || 'monthly';
-const orderId = params.get('order_id') || '';
-const amount  = parseInt(params.get('amount') || '0');
-const status  = params.get('status')   || 'success';
-
-function init() {
-  document.getElementById('dPlan').textContent   = PLAN_LABELS[plan]    || plan;
-  document.getElementById('dPeriod').textContent = PERIOD_LABELS[priceId] || priceId;
-  document.getElementById('dAmount').textContent = amount ? 'Rp ' + amount.toLocaleString('id-ID') : '—';
-
-  // Hitung tanggal berlaku
-  const months = PERIOD_MONTHS[priceId] || 1;
-  const expiry = new Date();
-  expiry.setMonth(expiry.getMonth() + months);
-  document.getElementById('dExpiry').textContent = expiry.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
-
-  if (status === 'pending') {
-    document.getElementById('mainTitle').textContent   = 'Menunggu pembayaran';
-    document.getElementById('mainSub').textContent     = 'Selesaikan pembayaran untuk aktifkan Pro';
-    document.getElementById('iconCircle').classList.add('pending');
-    document.getElementById('pendingBox').style.display = 'block';
-    document.getElementById('detailsBox').style.display = 'none';
-    document.getElementById('dStatus').textContent      = 'Pending';
-    document.getElementById('dStatus').classList.remove('green');
-    document.getElementById('dStatus').classList.add('amber');
-    startPolling();
-  } else {
-    document.getElementById('googlePrompt').style.display = 'block';
-    document.getElementById('googleSection').style.display = 'block';
-    document.getElementById('btnClose').style.display = 'block';
-    notifyExtension();
-  }
+function done(st){
+  $('icon').classList.remove('pending');
+  $('title').textContent = 'Pro sudah aktif';
+  $('sub').textContent = 'Terima kasih sudah berlangganan CekSINTA Pro.';
+  $('pendingBox').classList.add('hidden');
+  $('details').classList.remove('hidden'); $('doneBox').classList.remove('hidden'); $('btnClose').classList.remove('hidden');
+  $('dPeriod').textContent = PERIOD[priceId] || 'CekSINTA Pro';
+  $('dEmail').textContent = st.email || '—';
+  $('dExpiry').textContent = st.expires_at ? new Date(st.expires_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : 'Selama berlangganan';
+  ping();
 }
 
-function startPolling() {
-  let tries = 0;
-  const poll = setInterval(async () => {
-    tries++;
-    try {
-      const res  = await fetch(`${API_BASE}/v1/status?uid=${encodeURIComponent(uid)}`);
-      const data = await res.json();
-      if (data.is_pro) {
-        clearInterval(poll);
-        document.getElementById('mainTitle').textContent   = 'Pembayaran berhasil!';
-        document.getElementById('mainSub').textContent     = 'CekSINTA Pro sudah aktif';
-        document.getElementById('pendingBox').style.display = 'none';
-        document.getElementById('detailsBox').style.display = 'block';
-        document.getElementById('googlePrompt').style.display = 'block';
-        document.getElementById('googleSection').style.display = 'block';
-        document.getElementById('btnClose').style.display = 'block';
-        document.getElementById('iconCircle').classList.remove('pending');
-        notifyExtension();
-      }
-    } catch {}
-    if (tries > 100) clearInterval(poll);
-  }, 3000);
-}
-
-function notifyExtension() {
-  try { chrome.runtime?.sendMessage({ type:'PRO_ACTIVATED', uid, plan }).catch(()=>{}); } catch {}
-}
-
-function skipGoogle() {
-  document.getElementById('googleSection').style.display = 'none';
-  document.getElementById('googlePrompt').style.display  = 'none';
-}
-
-// ── Login Google (Google Sign-In, diverifikasi di server) ──
-const GOOGLE_CLIENT_ID = "340453083596-m0atd5k6al6la317c56q6ngn6650d4la.apps.googleusercontent.com";
-
-function showGoogleMsg(text, ok) {
-  const el = document.getElementById('googleMsg');
-  el.textContent = text;
-  el.style.display = 'block';
-  el.style.background = ok ? '#E1F5EE' : '#FEE2E2';
-  el.style.color = ok ? '#085041' : '#991B1B';
-}
-
-function initGoogle() {
-  if (!window.google || !google.accounts) return;
-  if (GOOGLE_CLIENT_ID.startsWith('GANTI_')) {
-    showGoogleMsg('Login Google belum dikonfigurasi.', false);
-    return;
-  }
-  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential });
-  google.accounts.id.renderButton(document.getElementById('gsiBtn'), {
-    theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: 300, locale: 'id',
-  });
-}
-window.onGoogleLibraryLoad = initGoogle;
-
-async function onGoogleCredential(resp) {
+let tries = 0;
+async function poll(){
+  tries++;
   try {
-    const r = await fetch(`${API_BASE}/v1/google-login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ uid, id_token: resp.credential }),
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || 'Gagal menyimpan');
-    document.getElementById('gsiBtn').style.display = 'none';
-    showGoogleMsg('✓ Akun Google tersimpan: ' + data.email + '. Pro kamu bisa dipulihkan di perangkat lain dengan akun ini.', true);
-  } catch (e) {
-    showGoogleMsg('Gagal: ' + (e.message || 'coba lagi'), false);
+    const r = await fetch(`${API}/v1/status?uid=${encodeURIComponent(uid)}`, { cache:'no-store' });
+    const st = await r.json();
+    if (st.is_pro) { done(st); return; }
+  } catch {}
+  if (tries === 1) {
+    $('icon').classList.add('pending');
+    $('title').textContent = 'Menunggu konfirmasi pembayaran';
+    $('sub').textContent = pending ? 'Selesaikan pembayaran Anda (misalnya transfer bank), lalu tunggu sebentar.' : 'Pembayaran sedang diproses.';
+    $('pendingBox').classList.remove('hidden');
   }
+  if (tries < 200) setTimeout(poll, 3000);
 }
-
-init();
+if (!uid) { $('title').textContent = 'Tautan tidak lengkap'; $('sub').textContent = 'Buka ulang dari ekstensi CekSINTA.'; }
+else poll();
 </script>
 </body>
 </html>
