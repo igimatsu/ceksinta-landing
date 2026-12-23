@@ -40,7 +40,8 @@
   </div>
 </div>
 <script>
-const API_BASE = "https://ceksinta-v2.igimatsu.workers.dev";
+// Lewat proxy Vercel (same-origin) supaya tidak terkena blokir operator terhadap workers.dev
+const API_BASE = "/proxy";
 const GOOGLE_CLIENT_ID = "340453083596-m0atd5k6al6la317c56q6ngn6650d4la.apps.googleusercontent.com";
 const uid = new URLSearchParams(location.search).get('uid') || '';
 

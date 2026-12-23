@@ -129,7 +129,8 @@
 </div>
 
 <script>
-const API_BASE = "https://ceksinta-v2.igimatsu.workers.dev";
+// Lewat proxy Vercel (same-origin) supaya tidak terkena blokir operator terhadap workers.dev
+const API_BASE = "/proxy";
 
 const PLAN_LABELS   = { scholar:'Scholar', researcher:'Researcher', dosenpro:'Dosen Pro' };
 const PERIOD_LABELS = { monthly:'Bulanan', semester:'Semester (6 bln)', yearly:'Tahunan (12 bln)' };

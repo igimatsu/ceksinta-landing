@@ -97,7 +97,8 @@
 <p class="note">Pembayaran diproses aman oleh Midtrans (lisensi Bank Indonesia).<br>Pro aktif otomatis setelah dikonfirmasi.</p>
 
 <script>
-const API_BASE = "https://ceksinta-v2.igimatsu.workers.dev";
+// Lewat proxy Vercel (same-origin) supaya tidak terkena blokir operator terhadap workers.dev
+const API_BASE = "/proxy";
 
 // Label paket
 const PLAN_LABELS = {
