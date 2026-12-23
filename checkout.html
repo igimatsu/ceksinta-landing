@@ -129,7 +129,21 @@
     </div>
     <hr>
     <div class="pay-label">Pilih cara bayar</div>
-    <button class="pay-primary" onclick="pay('va')">
+    <!-- GoPay / QRIS / E-wallet: tampil hanya jika GOPAY_ENABLED = true (lihat script di bawah) -->
+    <button class="pay-primary" id="btnGopay" onclick="pay('gopay')" style="display:none">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="2" width="7" height="7" rx="1.5" stroke="white" stroke-width="1.5"/>
+        <rect x="4" y="4" width="3" height="3" fill="white"/>
+        <rect x="11" y="2" width="7" height="7" rx="1.5" stroke="white" stroke-width="1.5"/>
+        <rect x="13" y="4" width="3" height="3" fill="white"/>
+        <rect x="2" y="11" width="7" height="7" rx="1.5" stroke="white" stroke-width="1.5"/>
+        <rect x="4" y="13" width="3" height="3" fill="white"/>
+        <rect x="11" y="11" width="3" height="3" fill="white"/>
+        <rect x="16" y="16" width="3" height="3" fill="white"/>
+      </svg>
+      Bayar dengan QRIS / GoPay
+    </button>
+    <button class="pay-primary" id="btnVa" onclick="pay('va')">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
         <rect x="2" y="4" width="16" height="12" rx="2" stroke="white" stroke-width="1.5"/>
         <path d="M2 8h16" stroke="white" stroke-width="1.5"/>
@@ -279,6 +293,19 @@ function pay(method) {
   const orderId = `cs_${currentPlan.slice(0,3)}_${currentPriceId.slice(0,3)}_${Date.now()}`;
   const url     = `qr.html?uid=${encodeURIComponent(uid)}&plan=${currentPlan}&price_id=${currentPriceId}&order_id=${encodeURIComponent(orderId)}&amount=${pr.amount}&method=${method}`;
   window.location.href = url;
+}
+
+// ── METODE BAYAR ──
+// Ubah ke true SETELAH Midtrans mengaktifkan GoPay Dynamic QRIS (status "Active" di Payment Methods).
+// Kalau true: tombol QRIS/GoPay jadi tombol utama, Transfer Bank jadi tombol kedua.
+const GOPAY_ENABLED = true;
+if (GOPAY_ENABLED) {
+  document.getElementById('btnGopay').style.display = 'flex';
+  const va = document.getElementById('btnVa');
+  va.classList.remove('pay-primary');
+  va.classList.add('pay-sec');
+  va.style.width = '100%';
+  va.style.marginTop = '8px';
 }
 
 switchPlan(currentPlan);
